@@ -47,6 +47,18 @@ module RailsDb
 
   mattr_accessor :connector
 
+  # Forbid write and import actions, hide their buttons
+  mattr_accessor :read_only
+  @@read_only = false
+
+  # Returns the current user id for the query history and the query log
+  mattr_accessor :current_user_id_proc
+  @@current_user_id_proc = proc { |controller| nil }
+
+  # Called after each query: ->(user_id:, action:, sql:, duration_ms:, rows_count:, error:) {}
+  mattr_accessor :on_query
+  @@on_query = nil
+
   def self.setup
     yield(self)
   end
@@ -56,6 +68,7 @@ module RailsDb
     self.automatic_routes_mount             = true
     self.black_list_tables                  = self.white_list_tables = []
     self.http_basic_authentication_enabled  = false
+    self.read_only                          = false
     self.verify_access_proc                 = proc { |controller| true }
   end
 

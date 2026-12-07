@@ -1,5 +1,9 @@
 module RailsDb
   class SqlController < RailsDb::ApplicationController
+    QUERY_LOG_ACTIONS = { 'index' => 'execute', 'execute' => 'execute', 'csv' => 'sql_csv', 'xls' => 'sql_xls' }.freeze
+
+    self.write_actions = %w[import import_start]
+
     before_action :load_query, only: [:index, :execute, :csv, :xls]
 
     def index
@@ -40,6 +44,15 @@ module RailsDb
     def load_query
       @sql       = "#{params[:sql]}".strip
       @sql_query = RailsDb::SqlQuery.new(@sql).execute
+      return unless @sql_query.valid?
+
+      sql_history.add(@sql)
+      data = @sql_query.data
+      log_query(QUERY_LOG_ACTIONS.fetch(action_name),
+                sql:        @sql,
+                duration:   data.time,
+                rows_count: (data.count unless data.is_error?),
+                error:      data.error&.message)
     end
 
   end

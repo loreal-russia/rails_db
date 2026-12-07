@@ -47,17 +47,12 @@ module RailsDb
     end
 
     def create_model(table_name, &block)
-      begin
-        klass = Class.new(ActiveRecord::Base) do
-          def self.model_name
-            ActiveModel::Name.new(self, nil, table_name)
-          end
-          self.table_name = table_name
-          self.inheritance_column = nil
+      klass = Class.new(RailsDb.connector || ActiveRecord::Base) do
+        def self.model_name
+          ActiveModel::Name.new(self, nil, table_name)
         end
-        klass.count # verify that it works, if not load other, hack
-      rescue
-        klass = ActiveRecord::Base.descendants.detect { |c| c.table_name == table_name }
+        self.table_name = table_name
+        self.inheritance_column = nil
       end
 
       add_ransack_methods(klass)

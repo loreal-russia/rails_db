@@ -2,6 +2,8 @@ module RailsDb
   class TablesController < RailsDb::ApplicationController
     LOAD_TABLE_ACTIONS = [:show, :data, :csv, :truncate, :destroy, :edit, :update, :xlsx, :new, :create]
 
+    self.write_actions = %w[truncate destroy edit update new create]
+
     before_action :find_table, only: LOAD_TABLE_ACTIONS
 
     def index
@@ -26,6 +28,7 @@ module RailsDb
     def data
       session[:per_page] = per_page
       build_search
+      track_query('table_data', @sql) { @records.load.size }
       respond_to do |page|
         page.html {}
         page.js {}
@@ -33,11 +36,17 @@ module RailsDb
     end
 
     def csv
-      send_data(@table.to_csv, type: 'text/csv; charset=utf-8; header=present', filename: "#{@table.name}.csv")
+      csv = nil
+      track_query('table_csv', @table.data.sql) do
+        csv = @table.to_csv
+        @table.data.data.rows.size
+      end
+      send_data(csv, type: 'text/csv; charset=utf-8; header=present', filename: "#{@table.name}.csv")
     end
 
     def xlsx
       if defined? Axlsx
+        track_query('table_xlsx', @table.data.sql) { @table.data.data.rows.size }
         render xlsx: 'table', filename: "#{@table.name}.xlsx"
       else
         raise 'RailsDb could not find Axlsx, please add it to your Gemfile: "gem \'axlsx_rails\'"'

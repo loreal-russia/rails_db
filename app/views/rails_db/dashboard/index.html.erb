@@ -8,7 +8,9 @@
 <ul>
   <li>use command line tools `railsdb` and `runsql` to run app and sql for your apps.</li>
   <li>view content and schema of DB tables (including indexes)</li>
-  <li>create, edit content</li>
+  <% unless RailsDb.read_only %>
+    <li>create, edit content</li>
+  <% end %>
   <li>sort content of DB tables</li>
   <li>filters support</li>
   <li>execute SQL queries</li>
@@ -18,16 +20,22 @@
   <li>see EXPLAIN results for your queries</li>
   <li>export data to CSV and Excel (see documentation)</li>
   <li>hide/show columns</li>
-  <li>import SQL files</li>
+  <% unless RailsDb.read_only %>
+    <li>import SQL files</li>
+  <% end %>
   <li>expand/collapse sidebar</li>
   <li>experience added HTTP_BASIC auth for Rails DB</li>
   <li>ability to turn on/off using initializer</li>
   <li>include white/black lists</li>
   <li>explore data-tables inside your app</li>
   <li>ajax-ify Rails DB</li>
-  <li>delete records, truncate tables</li>
+  <% unless RailsDb.read_only %>
+    <li>delete records, truncate tables</li>
+  <% end %>
   <li>__visualize SQL schema (future)__</li>
-  <li>__CRUD for table records (future)__</li>
+  <% unless RailsDb.read_only %>
+    <li>__CRUD for table records (future)__</li>
+  <% end %>
 </ul>
 
 <br/>
