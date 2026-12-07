@@ -99,6 +99,10 @@ If will create file config/initializers/rails_db.rb.
 *   **black_list_tables** - black list for tables (hide tables from sidebar).
 *   **white_list_tables** - black list for tables (show only these tables in sidebar).
 *   **verify_access_proc** - allow access by specific conditions, for example by role for current_user, or you can use for example Pundit here (default: `proc { |controller| true }`)
+*   **connector** - abstract ActiveRecord class whose connection is used for all queries, including table pages (default: `ActiveRecord::Base`).
+*   **read_only** - hide the edit, delete, create and import buttons; `truncate`, `destroy`, `edit`, `update`, `new`, `create`, `import`, `import-start` respond 403 (default: false).
+*   **current_user_id_proc** - return the current user id; the SQL history is kept per user in the session (default: `proc { |controller| nil }`).
+*   **on_query** - callable that gets `user_id:`, `action:` (`execute`, `sql_csv`, `sql_xls`, `table_data`, `table_csv`, `table_xlsx`), `sql:`, `duration_ms:`, `rows_count:`, `error:` after each query (default: nil).
 
 If you want to add routes manually (or customize the mounted location) you need to first turn off automatic_routes_mount and then add to your `routes.rb`
 

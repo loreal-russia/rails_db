@@ -44,7 +44,7 @@
   <table id="search_records" class='table'>
     <thead>
       <tr>
-        <% if @table.primary_key %>
+        <% if @table.primary_key && !RailsDb.read_only %>
           <th colspan="2">Actions</th>
         <% end %>
         <% @model.column_names.each do |column| %>

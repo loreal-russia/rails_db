@@ -15,21 +15,25 @@ module RailsDb
 
     def data
       @data ||= begin
-        commands = []
-        if select_columns && select_columns.any?
-          commands.push("SELECT #{select_columns.join(', ')} FROM #{table.name}")
-        else
-          commands.push("SELECT * FROM #{table.name}")
-        end
-        if sort_column
-          commands.push("ORDER BY #{sort_column} #{sort_order}")
-        end
-        if per_page
-          commands.push("LIMIT #{per_page.to_i} OFFSET #{offset.to_i}")
-        end
-        results, @time = Database.select(commands.join(' '))
+        results, @time = Database.select(sql)
         results
       end
+    end
+
+    def sql
+      commands = []
+      if select_columns && select_columns.any?
+        commands.push("SELECT #{select_columns.join(', ')} FROM #{table.name}")
+      else
+        commands.push("SELECT * FROM #{table.name}")
+      end
+      if sort_column
+        commands.push("ORDER BY #{sort_column} #{sort_order}")
+      end
+      if per_page
+        commands.push("LIMIT #{per_page.to_i} OFFSET #{offset.to_i}")
+      end
+      commands.join(' ')
     end
 
     def limit(limit)
